@@ -6,16 +6,79 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<style>
+:root{
+  --night:#1c1226; --night2:#2b1a37;
+  --paper:#fbf0f2; --ink:#3a2838; --muted:#8a6b83; --rose:#c24f70; --rose-d:#9c3556;
+  --paper-edge:#ecd3da;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--paper:#2f2030;--ink:#f1dfe6;--muted:#b595ac;--rose:#e27b9a;--rose-d:#e27b9a;--paper-edge:#47304a;}
+}
+:root[data-theme="dark"]{--paper:#2f2030;--ink:#f1dfe6;--muted:#b595ac;--rose:#e27b9a;--rose-d:#e27b9a;--paper-edge:#47304a;}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0;min-height:100vh;color:var(--ink);
+  background:radial-gradient(120% 80% at 50% 0%,var(--night2),var(--night) 70%) fixed;
+  font-family:"Lora",Georgia,"Times New Roman",serif;
+}
+.stage{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+/* Sobre */
+#envelope{text-align:center;color:#f1dfe6}
+#envelope h1{font-family:"Pinyon Script","Snell Roundhand",cursive;font-weight:400;font-size:clamp(2.6rem,11vw,4rem);margin:0 0 8px;color:#f6d3de}
+#envelope p{margin:0 0 28px;color:#c9a9bf;font-size:1rem}
+.seal{
+  width:112px;height:112px;border-radius:50%;border:0;cursor:pointer;
+  background:radial-gradient(circle at 35% 30%,#e0627f,#a82d4e 70%);
+  color:#fde6ec;font-family:"Pinyon Script",cursive;font-size:3.2rem;line-height:1;
+  box-shadow:0 0 0 6px rgba(194,79,112,.25),0 10px 30px rgba(0,0,0,.45),inset 0 -6px 12px rgba(0,0,0,.25);
+  animation:beat 2.6s ease-in-out infinite;
+}
+.seal:focus-visible{outline:3px solid #f6d3de;outline-offset:6px}
+.seal:active{transform:scale(.94)}
+.hint{display:block;margin-top:22px;font-size:.9rem;color:#c9a9bf}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+#envelope.gone{animation:out .6s ease forwards;pointer-events:none}
+@keyframes out{to{opacity:0;transform:translateY(-24px) scale(.96)}}
+/* Carta */
+#letter{display:none;width:100%;max-width:640px}
+#letter.show{display:block;animation:rise .9s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+.paper{
+  background:var(--paper);border:1px solid var(--paper-edge);border-radius:6px;
+  padding:clamp(28px,7vw,56px) clamp(22px,6vw,52px);
+  box-shadow:0 24px 60px rgba(0,0,0,.45);
+}
+.to{font-family:"Pinyon Script","Snell Roundhand",cursive;font-size:clamp(2.1rem,8vw,2.9rem);color:var(--rose-d);margin:0 0 20px;line-height:1.15}
+.paper p{font-size:1.08rem;line-height:1.85;margin:0 0 1.15em;max-width:62ch}
+.paper em{color:var(--rose-d);font-style:italic}
+.close{margin-top:2em}
+.sign{font-family:"Pinyon Script","Snell Roundhand",cursive;font-size:2.6rem;color:var(--rose-d);margin:6px 0 0;line-height:1}
+.ps{margin-top:2em;padding-top:1.2em;border-top:1px solid var(--paper-edge);color:var(--muted);font-size:.98rem;line-height:1.7}
+.music{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:14px;z-index:5;display:none;
+  width:44px;height:44px;border-radius:50%;border:1px solid var(--paper-edge);background:var(--paper);
+  color:var(--rose-d);font-size:1.2rem;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.music.show{display:block}
+.music:focus-visible{outline:3px solid var(--rose);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){
+  .seal{animation:none}
+  #envelope.gone{animation:none;opacity:0}
+  #letter.show{animation:none}
+}
+</style>
 </head>
 <body>
 <audio id="song" src="Ojitos%20Lindos(MP3_320K).mp3" loop preload="auto"></audio>
-<button class="music" id="mute" aria-label="Pausar o reproducir la música">♪</button>
+<button class="music" id="mute" type="button" onclick="alternarMusica()" aria-label="Pausar o reproducir la música">♪</button>
 <main class="stage">
   <section id="envelope">
     <h1>Para Ashelen</h1>
     <p>Hay una carta que quiero que leas.</p>
-    <button class="seal" id="open" aria-label="Abrir la carta">A</button>
+    <button class="seal" id="open" type="button" onclick="abrirCarta()" aria-label="Abrir la carta">A</button>
     <span class="hint">Toca el sello para abrirla</span>
   </section>
 
@@ -46,43 +109,35 @@
     </div>
   </article>
 </main>
-
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-  var btn = document.getElementById('open');
-  var env = document.getElementById('envelope');
-  var letter = document.getElementById('letter');
-  var song = document.getElementById('song');
-  var mute = document.getElementById('mute');
-  var broken = false;
-
-  function openLetter() {
-    // La música nunca debe impedir que se abra la carta
-    try {
-      if (song) {
-        song.volume = 0.7;
-        var p = song.play();
-        if (p && p.catch) { p.catch(function () {}); }
-      }
-    } catch (e) {}
-
-    env.classList.add('gone');
-    setTimeout(function () {
-      env.style.display = 'none';
-      letter.classList.add('show');
-      if (mute && !broken) { mute.classList.add('show'); }
-      window.scrollTo(0, 0);
-    }, 550);
+function abrirCarta(){
+  var env=document.getElementById('envelope');
+  var letter=document.getElementById('letter');
+  var song=document.getElementById('song');
+  var mute=document.getElementById('mute');
+  if(song){
+    try{
+      song.volume=0.7;
+      var p=song.play();
+      if(p&&p.catch){p.catch(function(){});}
+      song.addEventListener('play',function(){mute.textContent='❚❚';});
+      song.addEventListener('pause',function(){mute.textContent='♪';});
+      song.addEventListener('error',function(){mute.style.display='none';});
+    }catch(e){}
   }
-
-  if (song) {
-    song.addEventListener('error', function () {
-      broken = true;
-      if (mute) { mute.classList.remove('show'); }
-    });
-    song.addEventListener('play', function () { if (mute) { mute.textContent = '❚❚'; } });
-    song.addEventListener('pause', function () { if (mute) { mute.textContent = '♪'; } });
-  }
-
-  if (mute && song) {
-    mute.add
+  env.classList.add('gone');
+  setTimeout(function(){
+    env.style.display='none';
+    letter.classList.add('show');
+    if(mute){mute.classList.add('show');}
+    window.scrollTo(0,0);
+  },550);
+}
+function alternarMusica(){
+  var song=document.getElementById('song');
+  if(!song){return;}
+  if(song.paused){song.play();}else{song.pause();}
+}
+</script>
+</body>
+</html>
