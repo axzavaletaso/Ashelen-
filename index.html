@@ -33,4 +33,56 @@
 
       <p>Quiero cambiar de verdad, no solo para que vuelvas, sino porque tú me hiciste ver que lo necesito. Quiero aprender a escuchar, a cuidar lo que sientes, a no esconderme detrás de las bromas y a ser en público el mismo Axel que era contigo en privado. Si algún día me das la oportunidad, quiero demostrártelo con hechos y no con palabras.</p>
 
-      <p>Pero te respeto. Si necesitas tu espacio, lo tendrás, sin presiones y sin mensajes insistentes. Solo quiero que
+      <p>Pero te respeto. Si necesitas tu espacio, lo tendrás, sin presiones y sin mensajes insistentes. Solo quiero que sepas que me arrepiento, que valoro todo lo que me diste y que, pase lo que pase, deseo que seas muy feliz y que nunca te falte quien te trate como mereces.</p>
+
+      <p>Gracias por quererme con todo mi desastre. Ojalá algún día pueda demostrarte que valió la pena.</p>
+
+      <div class="close">
+        <p style="margin:0">Con todo mi cariño,</p>
+        <p class="sign">Axel</p>
+      </div>
+
+      <p class="ps">Puedes tomarte el tiempo que necesites. No hay prisa y no tienes que contestar.</p>
+    </div>
+  </article>
+</main>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var btn = document.getElementById('open');
+  var env = document.getElementById('envelope');
+  var letter = document.getElementById('letter');
+  var song = document.getElementById('song');
+  var mute = document.getElementById('mute');
+  var broken = false;
+
+  function openLetter() {
+    // La música nunca debe impedir que se abra la carta
+    try {
+      if (song) {
+        song.volume = 0.7;
+        var p = song.play();
+        if (p && p.catch) { p.catch(function () {}); }
+      }
+    } catch (e) {}
+
+    env.classList.add('gone');
+    setTimeout(function () {
+      env.style.display = 'none';
+      letter.classList.add('show');
+      if (mute && !broken) { mute.classList.add('show'); }
+      window.scrollTo(0, 0);
+    }, 550);
+  }
+
+  if (song) {
+    song.addEventListener('error', function () {
+      broken = true;
+      if (mute) { mute.classList.remove('show'); }
+    });
+    song.addEventListener('play', function () { if (mute) { mute.textContent = '❚❚'; } });
+    song.addEventListener('pause', function () { if (mute) { mute.textContent = '♪'; } });
+  }
+
+  if (mute && song) {
+    mute.add
